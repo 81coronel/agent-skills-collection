@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stakeholder War Room"
+  short_description: "从多方利益、权力和否决权挑战商业方案，识别冲突并设计验证与改进机制"
+  default_prompt: "使用 $stakeholder-war-room 审视下面的方案，先 steelman，再分析多方冲突、退出条件、低成本验证与重设计；缺失信息请显式假设继续。"
