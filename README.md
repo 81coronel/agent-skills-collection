@@ -1,10 +1,10 @@
 # Agent Skills Collection
 
-> A set of production-tested Agent Skills for document engineering, Windows tooling, and strategic decision analysis — written in the SKILL.md format used by coding agents.
+> A set of production-tested Agent Skills for document engineering, Windows tooling, local usage auditing, and strategic decision analysis — written in the SKILL.md format used by coding agents.
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Four self-contained skills, each with a `SKILL.md` instruction file plus supporting scripts, references, and examples. They are designed for agent runtimes that load skill instructions on demand (WorkBuddy, Claude Code, Codex CLI, and similar SKILL.md-compatible agents).
+Five self-contained skills, each with a `SKILL.md` instruction file plus supporting scripts, references, and examples. They are designed for agent runtimes that load skill instructions on demand (WorkBuddy, Claude Code, Codex CLI, and similar SKILL.md-compatible agents).
 
 ## Skills
 
@@ -13,6 +13,7 @@ Four self-contained skills, each with a `SKILL.md` instruction file plus support
 | [**stakeholder-war-room**](skills/stakeholder-war-room/) | Strategic analysis | Red-team review of business plans, deals, and negotiations. Maps stakeholders by incentives, power, veto rights, and BATNA; steelmans first, then attacks load-bearing assumptions; outputs conflict matrices, kill criteria, low-cost tests, incentive redesign, and a go/no-go decision. Six modes including Investor IC, Procurement, Regulatory/Clinical, and Negotiation War Room. |
 | [**image-pdf-to-editable-pptx**](skills/image-pdf-to-editable-pptx/) | Document engineering | Converts image-only PDFs (no text layer) into fully editable PPTX — extracts page images, OCRs to structured JSON, rebuilds native editable shapes and text. |
 | [**image-pdf-to-embed-svg**](skills/image-pdf-to-embed-svg/) | Document engineering | Converts image-only PDFs into fidelity-preserving, scalable SVG with embedded lossless originals. |
+| [**token-usage-audit**](skills/token-usage-audit/) | Local auditing | Reconstructs real token consumption for local AI coding tools from their on-disk session logs — totals, per-model, per-day. Standard library only, nothing leaves the machine. Useful for checking whether a vendor dashboard or a third-party tracker is telling the truth. |
 | [**win-bat-encoding-guard**](skills/win-bat-encoding-guard/) | Windows tooling | Detects and repairs Chinese-text mojibake in `.bat`/`.cmd` files, plus common `cmd` vs `bash` parsing traps (redirection, encoding, character splitting). Includes recursive scanners and hardening scripts. |
 
 ## The flagship: stakeholder-war-room

@@ -68,10 +68,7 @@ def scan(paths):
 
 
 if __name__ == "__main__":
-    roots = sys.argv[1:] or [
-        r"C:\Users\eee30\.workbuddy\codex-tools",
-        r"D:\agent工作区\自定义模型接入",
-    ]
+    roots = sys.argv[1:] or ["."]
     traps, junk = scan(roots)
     print("== 重定向陷阱（echo 行含 >）：", len(traps))
     for p, n, enc, line in traps:

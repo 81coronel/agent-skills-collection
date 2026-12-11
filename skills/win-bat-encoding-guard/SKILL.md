@@ -1,6 +1,6 @@
 ---
 name: win-bat-encoding-guard
-description: Windows 下 .bat/.cmd 中文乱码与 cmd/bash 解析陷阱的体检与修复（GBK/ANSI + CRLF + chcp 936；echo 行里的 > 被当重定向；Bash 里 >nul 真建出保留名文件 nul 导致 Grep 报 os error 2）。当出现"双击脚本满屏'xxx' 不是内部或外部命令"/"cmd 窗口乱码"/"echo 不是内部或外部命令"/目录里莫名出现乱码文件名的 0 字节文件/菜单按键说明整块不显示但不报错/目录里凭空多出以说明文字命名的非0字节文件/出现名为 nul 的文件或 rg 报 "函数不正确 (os error 2)"/编辑过 .bat 或 .cmd 之后就不工作了，或老刘说"这个脚本还是不行/又乱码了/切不过去了/哪个键要怎么选（菜单没显示）/搜不了这个目录"时使用。也用于：新建含中文的 .bat/.cmd 时保证编码正确、批量体检全盘脚本编码、给脚本补 chcp 936 加固。覆盖三类根因（编辑器默认 UTF-8+LF 被 cmd 按 GBK 解析；echo 中的字面 `>` 被 cmd 当输出重定向；Bash 不认 Windows 保留设备名 `nul`）、可复现证据、修复脚本、双代码页自检法（必须含"目录无新增文件"与"说明行可见"），以及"哪些文件绝对不能碰"。地区：中文，Windows。
+description: Windows 下 .bat/.cmd 中文乱码与 cmd/bash 解析陷阱的体检与修复（GBK/ANSI + CRLF + chcp 936；echo 行里的 > 被当重定向；Bash 里 >nul 真建出保留名文件 nul 导致 Grep 报 os error 2）。当出现"双击脚本满屏'xxx' 不是内部或外部命令"/"cmd 窗口乱码"/"echo 不是内部或外部命令"/目录里莫名出现乱码文件名的 0 字节文件/菜单按键说明整块不显示但不报错/目录里凭空多出以说明文字命名的非0字节文件/出现名为 nul 的文件或 rg 报 "函数不正确 (os error 2)"/编辑过 .bat 或 .cmd 之后就不工作了，或用户说"这个脚本还是不行/又乱码了/切不过去了/哪个键要怎么选（菜单没显示）/搜不了这个目录"时使用。也用于：新建含中文的 .bat/.cmd 时保证编码正确、批量体检全盘脚本编码、给脚本补 chcp 936 加固。覆盖三类根因（编辑器默认 UTF-8+LF 被 cmd 按 GBK 解析；echo 中的字面 `>` 被 cmd 当输出重定向；Bash 不认 Windows 保留设备名 `nul`）、可复现证据、修复脚本、双代码页自检法（必须含"目录无新增文件"与"说明行可见"），以及"哪些文件绝对不能碰"。地区：中文，Windows。
 agent_created: true
 ---
 
@@ -29,7 +29,7 @@ cmd.exe **按当前控制台的代码页（中文 Windows = GBK/936）逐字节�
 
 **为什么反复复发**：Edit / Write 工具（以及绝大多数编辑器）默认写 **UTF-8 + LF**。只要动过一次 `.cmd`，文件就变回 UTF-8。**改完必须回写 GBK+CRLF。**
 
-## 铁证（教老刘一句话判定）
+## 铁证（一句话判定）
 
 目录里出现**乱码文件名的 0 字节文件** = cmd 把中文行当命令执行了。
 例：`'鍒囧洖瀹樻柟'` 就是 "切回官方" 的 UTF-8 字节被 GBK 解码后再存成文件名的产物。看到它，直接按本文修，不用再排查别的。
@@ -60,8 +60,8 @@ cmd 把这行拆成：echo 参数 = `输入 O              -`，**`>` 是重定�
 **扫描器**（只读，不改文件）：
 
 ```bash
-python scripts/scan_redirect_trap.py          # 默认扫 codex-tools + 工作区
-python scripts/scan_redirect_trap.py <目录..>  # 自定义
+python scripts/scan_redirect_trap.py            # 默认扫当前目录
+python scripts/scan_redirect_trap.py <目录..>    # 指定多个根目录
 ```
 
 判据：**陷阱数 = 0 且 垃圾文件数 = 0**（已自动跳过 `.bak-*` 快照与 `_trash_*` 隔离区）。
@@ -73,7 +73,7 @@ python scripts/scan_redirect_trap.py <目录..>  # 自定义
 
 **根因**：`nul` 是 Windows 保留设备名，**cmd 认它（=丢弃输出），Git Bash / Python 不认**，
 于是 `命令 >nul` 在 bash 里就是普通重定向 → 真建出一个叫 `nul` 的文件。
-实证：`D:\...\01_SOURCE\自定义模型接入\nul`，0 字节，mtime **2026-09-27 03:34**。
+实证：某工作目录下出现 `nul`，0 字节，创建时间即执行 bash 命令那一刻。
 
 **铁律**：
 - **Bash 工具里永远用 `>/dev/null`**，绝不用 `>nul`
@@ -97,31 +97,32 @@ python scripts/scan_redirect_trap.py <目录..>  # 自定义
 ### 1. 体检（先看清楚，别乱改）
 
 ```bash
-PY="C:/Users/eee30/.workbuddy/binaries/python/versions/3.13.12/python.exe"
-"$PY" scripts/scan_bat_recursive.py
+python scripts/scan_bat_encoding.py            # 默认扫当前目录
+python scripts/scan_bat_encoding.py "C:\Tools" "D:\Scripts"   # 指定根目录
 ```
 
 输出每行的 `ENC` 列：`ASCII` / `GBK` = 正常；`UTF8` / `UTF8-BOM` / `AMBIG` = 需修；`FLAGS` 列会标 `LF-only` / `chcp65001` / `**需修**`。
 
-**只修"活脚本"**（老刘会双击/执行的）。绝对不能碰：
-- `~/.workbuddy/workspace/sessions/*/modify_backup*` 和 `.modify_backup_meta`（WorkBuddy 回滚用的，动了破坏回滚）
-- `~/.workbuddy/plugins/**`、`<app>/resources/**` 里的 `run-node.cmd`、`setup.bat`（第三方自带）
+**只修"活脚本"**（会被双击/执行的）。绝对不能碰：
+- 应用自建的会话回滚备份（`*/modify_backup*`、`.modify_backup_meta`，动了破坏回滚）
+- 第三方安装目录里的 `run-node.cmd`、`setup.bat`（厂商自带，改了下次升级被覆盖）
 - 自己建的 `.bak-*` 备份目录（保留故障现场）
 
 ### 2. 转 GBK + CRLF + 去 chcp 65001
 
-编辑 `/scripts/fix_bat_encoding2.py` 里的 `TARGETS` 列表，然后跑：
-
 ```bash
-"$PY" scripts/fix_bat_encoding2.py
+python scripts/fix_bat_encoding.py "D:\Scripts"              # 整个目录
+python scripts/fix_bat_encoding.py a.cmd b.cmd               # 指定文件
+python scripts/fix_bat_encoding.py "D:\Scripts" --dry-run    # 只报告不改
 ```
 
-它做三件事：备份（`*.bak-<时间戳>-encfix`）→ 转 GBK → 统一 CRLF → 删掉 `chcp 65001` 行。
+它做三件事：备份（`*.bak-<时间戳>`）→ 转 GBK → 统一 CRLF → 删掉 `chcp 65001` 行。
+没有硬编码路径，所有目标由命令行传入。
 
 ### 3. 加固：补 `chcp 936`
 
 ```bash
-"$PY" scripts/harden_chcp936.py
+python scripts/fix_bat_encoding.py "D:\Scripts" --harden
 ```
 
 在 `@echo off` 之后插一行 `chcp 936 >nul`。与 GBK 文件自洽；不加也能在默认 CP936 控制台跑，但加了对 UTF-8 终端（Windows Terminal / IDE 集成终端）也稳。
@@ -172,17 +173,18 @@ with open(path, "w", encoding="gbk", newline="\r\n") as f:
 
 **永远用 `encoding='gbk', newline='\r\n'`**；不要用 Write 工具直接写，写完也要回写一次。
 
-## 已知实例
+## 典型受害者
 
-| 文件 | 角色 | 备注 |
+这类文件最容易中招，排查时优先看：
+
+| 类型 | 特征 | 常见故障 |
 |---|---|---|
-| `~/.workbuddy/codex-tools/Codex切换模型.cmd` | Codex 模型切换菜单（桌面有 .lnk） | 2026-10-04 **连挂两次**：①编辑回写 UTF-8 → 满屏报错；②`echo … -> …` 的 `>` 被当重定向 → 说明文字消失 + 吐 4 个中文名垃圾文件（18:07 实证） |
-| `~/.workbuddy/codex-tools/添加ZenUnionAlpha到WorkBuddy.cmd` | 加 Zen Union 渠道 | 同上 |
-| `~/.workbuddy/litellm/start_gateway.bat` | 手动起网关（~5s） | 同时含 4000 网关 + 8787 桥接 |
-| `~/.workbuddy/litellm/run_*_hidden.bat` | 自启用的隐藏式 bat | 全 ASCII，无中文，一般不用管 |
+| **交互式菜单脚本** | 用 `echo` 打一排带箭头 `->` 的选项 | 选项说明整块不显示，目录里多出以说明文字命名的文件 |
+| **带中文提示的启动器** | `echo 正在启动…`、`echo 已停止` | 编辑回写 UTF-8 → 满屏"不是内部或外部命令" |
+| **中文路径相关的批处理** | 内含中文目录名 | 路径被拆碎，报"系统找不到指定的路径" |
+| **纯 ASCII 的自启脚本** | 全英文、无中文 | 一般不用管，改坏了才会出问题 |
 
 ## 环境事实
 
-- 本机 `OEMCP=936`、`ACP=936` → 双击产生的控制台默认 GBK，所以 GBK 文件是正解。
-- Python 解释器：`C:\Users\eee30\.workbuddy\binaries\python\versions\3.13.12\python.exe`
-- Python 子进程输出用 `WriteConsoleW`，真实控制台下中文不受代码页影响；**不要**给它设 `PYTHONIOENCODING`。
+- 中文 Windows 默认 `OEMCP=936`、`ACP=936` → 双击产生的控制台默认 GBK，所以 GBK 文件是正解。
+- Python 子进程输出走 `WriteConsoleW`，真实控制台下中文不受代码页影响；**不要**给它设 `PYTHONIOENCODING`。

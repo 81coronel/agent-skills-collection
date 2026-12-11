@@ -1,10 +1,9 @@
 import os
+import sys
 
-ROOTS = [
-    r"C:\Users\eee30\.workbuddy",
-    r"D:\agent工作区",
-    r"C:\Users\eee30\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup",
-]
+# Default: scan the current directory. Pass one or more roots to widen it:
+#   python scan_bat_encoding.py "C:\Tools" "D:\Scripts"
+ROOTS = sys.argv[1:] or ["."]
 SKIP_DIRS = {"node_modules", "__pycache__", ".git", "_archive", "codex-config-backup"}
 
 def analyze(p):

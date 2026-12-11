@@ -35,7 +35,7 @@ visibility: public
 
 ## 环境（WorkBuddy 托管 Python）
 ```
-PY=C:\Users\eee30\.workbuddy\binaries\python\envs\default\Scripts/python.exe
+PY=python3          # 或你环境里的 python
 $PY -m pip install rapidocr-onnxruntime pillow python-pptx PyPDF2
 ```
 
